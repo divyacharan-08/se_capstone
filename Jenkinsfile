@@ -11,9 +11,17 @@ pipeline {
     stage('Install Backend Dependencies') {
       steps {
         dir('backend') {
-          sh 'python -m venv .venv'
-          sh '. .venv/Scripts/activate && python -m pip install --upgrade pip'
-          sh '. .venv/Scripts/activate && python -m pip install -r requirements.txt'
+          script {
+            if (isUnix()) {
+              sh 'python -m venv .venv'
+              sh '. .venv/bin/activate && python -m pip install --upgrade pip'
+              sh '. .venv/bin/activate && python -m pip install -r requirements.txt'
+            } else {
+              bat 'python -m venv .venv'
+              bat 'call .venv\\Scripts\\activate.bat && python -m pip install --upgrade pip'
+              bat 'call .venv\\Scripts\\activate.bat && python -m pip install -r requirements.txt'
+            }
+          }
         }
       }
     }
@@ -21,15 +29,28 @@ pipeline {
     stage('Build Frontend') {
       steps {
         dir('frontend') {
-          sh 'npm install'
-          sh 'npm run build'
+          script {
+            if (isUnix()) {
+              sh 'npm install'
+              sh 'npm run build'
+            } else {
+              bat 'npm install'
+              bat 'npm run build'
+            }
+          }
         }
       }
     }
 
     stage('Optional: Docker Compose') {
       steps {
-        sh 'docker compose build'
+        script {
+          if (isUnix()) {
+            sh 'docker compose build'
+          } else {
+            bat 'docker compose build'
+          }
+        }
       }
     }
   }

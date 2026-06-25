@@ -5,7 +5,8 @@ import { Dashboard } from './components/Dashboard';
 import { Transactions } from './components/Transactions';
 import { Budgets } from './components/Budgets';
 import { Insights } from './components/Insights';
-import { LayoutDashboard, Wallet, PiggyBank, BrainCircuit, LogOut, Loader } from 'lucide-react';
+import { CustomerFeedback } from './components/CustomerFeedback';
+import { LayoutDashboard, Wallet, PiggyBank, BrainCircuit, MessageSquare, LogOut, Loader } from 'lucide-react';
 
 interface Expense {
   id: number;
@@ -152,6 +153,8 @@ export const App: React.FC = () => {
         );
       case 'insights':
         return <Insights insights={dashboardData.insights} onRefresh={fetchData} />;
+      case 'customer-feedback':
+        return <CustomerFeedback />;
       default:
         return <Dashboard data={dashboardData} setActiveTab={setActiveTab} onUpdateIncome={handleUpdateIncome} />;
     }
@@ -164,7 +167,7 @@ export const App: React.FC = () => {
         <div>
           <div className="logo-container">
             <div className="logo-icon">💱</div>
-            <span className="logo-text">AuraLedger</span>
+            <span className="logo-text">Budget Tracker</span>
           </div>
 
           <nav>
@@ -203,6 +206,15 @@ export const App: React.FC = () => {
                 >
                   <BrainCircuit size={20} />
                   <span>AI Insights</span>
+                </div>
+              </li>
+              <li>
+                <div 
+                  className={`nav-item ${activeTab === 'customer-feedback' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('customer-feedback')}
+                >
+                  <MessageSquare size={20} />
+                  <span>Feedback</span>
                 </div>
               </li>
             </ul>

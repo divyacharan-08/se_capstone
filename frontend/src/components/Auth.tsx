@@ -29,10 +29,9 @@ export const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
         onLoginSuccess();
       } else {
         await api.register(username, email, password);
-        // Automatically switch to login tab and fill username
-        setIsLogin(true);
-        setPassword('');
-        setErrorMsg('Registration successful! Please log in now.');
+        // Automatically login after successful registration
+        await api.login(username, password);
+        onLoginSuccess();
       }
     } catch (err: any) {
       setErrorMsg(err.message || 'Authentication failed. Please check inputs.');

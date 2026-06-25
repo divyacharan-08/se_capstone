@@ -1,0 +1,52 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: smart_expense_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: smart_expense_tracker
+      MYSQL_ROOT_PASSWORD: "1234"
+    ports:
+      # Map container 3306 to host 3307 to avoid conflicts with host's running MySQL80 service
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Automatically initialize database schema and seed data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p1234"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: smart_expense_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=mysql+mysqlconnector://root:1234@db/smart_expense_tracker
+      - SECRET_KEY=smart_expense_tracker_secret_key_2026
+      - DEMO_INCOME=3500.0
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: smart_expense_frontend
+    restart: always
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
